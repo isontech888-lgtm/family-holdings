@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>持股總覽</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f5f6f8;color:#1a1d21}
+@media(prefers-color-scheme:dark){body{background:#14161a;color:#e8eaed}.card{background:#1e2126!important}.muted{color:#9aa0a6!important}th{color:#9aa0a6!important}td,th{border-color:#2c3038!important}input{background:#14161a;color:#e8eaed;border-color:#2c3038!important}}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+.card{background:#fff;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+h1{font-size:22px;margin:8px 0 2px}h2{font-size:17px;margin:0 0 12px}
+.muted{color:#6b7280;font-size:13px}
+.big{font-size:32px;font-weight:700;margin:6px 0}
+.pos{color:#c0392b}.neg{color:#1e8449}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:right;color:#6b7280;font-weight:500;padding:6px 4px;border-bottom:1px solid #e5e7eb}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:8px 4px;border-bottom:1px solid #eef0f2;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+input{width:100%;font-size:18px;padding:12px;border:1px solid #d1d5db;border-radius:12px;margin:12px 0}
+button{width:100%;font-size:17px;padding:12px;border:0;border-radius:12px;background:#2563eb;color:#fff;cursor:pointer}
+.err{color:#c0392b;min-height:20px;font-size:14px}
+.row{display:flex;justify-content:space-between;padding:6px 0;font-size:15px}
+#lock{max-width:380px;margin:18vh auto 0}
+</style></head><body>
+<div class="wrap">
+<div id="lock" class="card">
+<h1>持股總覽</h1>
+<p class="muted">請輸入家人密碼</p>
+<input id="pw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="密碼">
+<button id="go">開啟</button>
+<p class="err" id="err"></p>
+</div>
+<div id="app" hidden></div>
+</div>
+<script>
+const SALT="/6gDUqSNQnYkm7B43hirig==", IV="y9zK/8756AO2MLza", PAYLOAD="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";
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const fmt=n=>Math.round(n).toLocaleString("zh-TW");
+const pct=n=>(n>=0?"+":"")+n.toFixed(2)+"%";
+async function unlock(){
+  const pw=document.getElementById("pw").value;
+  const err=document.getElementById("err"); err.textContent="";
+  try{
+    const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+    const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64(SALT),iterations:200000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+    const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(IV)},key,b64(PAYLOAD));
+    const d=JSON.parse(new TextDecoder().decode(pt));
+    sessionStorage.setItem("pw",pw);
+    render(d);
+  }catch(e){ err.textContent="密碼不正確，請再試一次"; }
+}
+function render(d){
+  document.getElementById("lock").hidden=true;
+  const app=document.getElementById("app"); app.hidden=false;
+  let totalV=0,totalC=0;
+  const memberHtml=d.members.map(m=>{
+    const v=m.holdings.reduce((s,h)=>s+h.marketValue,0);
+    const c=m.holdings.reduce((s,h)=>s+h.cost,0);
+    totalV+=v; totalC+=c;
+    const rows=m.holdings.map(h=>{
+      const g=h.marketValue-h.cost, gp=g/h.cost*100;
+      return "<tr><td><b>"+h.code+"</b><br><span class='muted'>"+h.name+"</span></td><td>"+fmt(h.shares)+"</td><td>"+h.price.toLocaleString("zh-TW")+"</td><td>"+fmt(h.marketValue)+"</td><td class='"+(g>=0?"pos":"neg")+"'>"+(g>=0?"+":"")+fmt(g)+"<br>"+pct(gp)+"</td></tr>";
+    }).join("");
+    return "<div class='card'><h2>"+m.name+"</h2><div class='big'>"+fmt(v)+" 元</div><p class='muted'>成本 "+fmt(c)+" 元 · 損益 <span class='"+(v-c>=0?"pos":"neg")+"'>"+(v-c>=0?"+":"")+fmt(v-c)+"（"+pct((v-c)/c*100)+"）</span></p><div class='tblwrap'><table><tr><th>標的</th><th>股數</th><th>股價</th><th>市值</th><th>損益</th></tr>"+rows+"</table></div></div>";
+  }).join("");
+  const g=totalV-totalC;
+  const div=d.dividends;
+  app.innerHTML="<h1>家人共有持股</h1><p class='muted'>"+d.priceNote+" · 更新日期 "+d.asOf+"</p>"
+    +"<div class='card'><p class='muted'>家庭總市值</p><div class='big'>"+fmt(totalV)+" 元</div><p class='muted'>總成本 "+fmt(totalC)+" 元 · 總損益 <span class='"+(g>=0?"pos":"neg")+"'>"+(g>=0?"+":"")+fmt(g)+"（"+pct(g/totalC*100)+"）</span></p></div>"
+    +memberHtml
+    +"<div class='card'><h2>2026 年配息估計</h2>"
+    +"<div class='row'><span>已入帳</span><b>"+fmt(div.paid)+" 元</b></div>"
+    +Object.entries(div.paidByMember).map(([k,v])=>"<div class='row'><span class='muted'>　"+k+"</span><span>"+fmt(v)+" 元</span></div>").join("")
+    +"<div class='row'><span>待入帳</span><b>"+fmt(div.pending)+" 元</b></div>"
+    +"<div class='row'><span>即將除息（估計）</span><b>"+fmt(div.upcoming)+" 元</b></div>"
+    +"<div class='row'><span>已入帳月平均</span><b>"+fmt(div.monthlyAveragePaid)+" 元</b></div>"
+    +"<p class='muted'>"+div.note+"</p></div>"
+    +"<div class='card'><h2>定期定額</h2>"+d.dca.map(x=>"<div class='row'><span>"+x.member+" · "+x.code+" "+x.name+"</span><b>每月 "+fmt(x.monthlyAmount)+" 元</b></div><p class='muted'>"+x.schedule+"</p>").join("")+"</div>"
+    +"<p class='muted'>本頁僅供家人查看，數字為估計，不構成投資建議。</p>";
+}
+document.getElementById("go").addEventListener("click",unlock);
+document.getElementById("pw").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
+const saved=sessionStorage.getItem("pw");
+if(saved){document.getElementById("pw").value=saved;unlock();}
+</script></body></html>
